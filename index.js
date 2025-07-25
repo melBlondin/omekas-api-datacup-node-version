@@ -14,8 +14,8 @@ app.use(cors({
        credentials: true
 }));
 
-const templates = require("./routes/templates.routes")
-app.use("/", templates)
+const templates = require("./src/routes/templates.routes")
+app.use("/api", templates)
 
 app.listen(port, ()=>{
     console.log(`serveur running at http://localhost:${port}`);
