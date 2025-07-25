@@ -1,14 +1,10 @@
 const express = require("express")
-
 const router = express.Router()
+const controller = require('../controllers/templates.controller')
 
-const omekasTemplates = fetch("https://omekas.datacup.io/api/resource_templates")
-                            .then((response) => response.json())
-console.log("hello:"+omekasTemplates)
 
-router.get("/", async(req,res) => {    
-    res.status(200).json(omekasTemplates);
-});
+
+router.get("/", controller.data);
 
 router.get("/:id", (req,res) => {
     req.params.id
