@@ -25,7 +25,7 @@ const app = express();
 //     });
 // });
 
-const templates = require('./routes/templates.routes');
+const templates = require('./src/routes/templates.routes');
 app.use('/api', templates);
 
 app.listen(port, () => {
