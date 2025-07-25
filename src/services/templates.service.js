@@ -1,12 +1,12 @@
 /**
  * Fetch ayncronus data from url
- * @param {string} url 
+ * @param {string} url
  */
 async function fetchDataTemplate(url) {
     const response = await fetch(url);
-    console.log(response)
+    console.log(response);
     const data = await response.json();
-    console.log(data)
+    console.log(data);
 }
 
 module.exports = { fetchDataTemplate };
