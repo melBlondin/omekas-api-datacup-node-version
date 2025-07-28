@@ -1,61 +1,95 @@
-
 /**
- * * Fetch ayncronus data from url
+ * * Fetch asynchronus data from url
  * @param {string} url
- * @returns data in JSON format
+ * @returns {array} List of template in JSON format
  */
-
 async function fetchDataTemplate(url) {
     const response = await fetch(url);
     const data = await response.json();
-    dataEdit(data);
-    return data;
+    result = await buildTemplateList(data);
+    return result;
 }
 
-function dataEdit(items){
-    let result = [];
+/**
+ * Build template list with property list
+ * @param {*} items
+ * @returns {array} List of template
+ */
+async function buildTemplateList(items) {
+    const result = [];
     for (const item of items) {
-        result[item["o:label"]]=tableEdit(items)   
-
+        let labelName = item['o:label'];
+        let obj = {
+            [labelName]: await buildProperties(item),
+        };
+        result.push(obj);
     }
-    console.log(result);
     return result;
+}
+
+/**
+ * Build property list for a given template
+ * @param {*} item
+ * @returns {array} List of properties
+ */
+async function buildProperties(item) {
+    const result = [];
+    const propertiesToCatch = ['o:label', 'o:comment', 'o:term'];
+
+    for (let i = 0; i < item['o:resource_template_property'].length; i++) {
+        const fetchProperties = await fetch(
+            item['o:resource_template_property'][i]['o:property']['@id']
+        );
+        const dataProperty = await fetchProperties.json();
+
+        // Property want to keep from a given list
+        const dataPropertyKeys = Object.keys(dataProperty).filter((e) =>
+            propertiesToCatch.includes(e)
+        );
+
+        // New property object to return
+        let propertyObj = {};
+
+        for (let property of dataPropertyKeys) {
+            let key = property.split(':')[1]; //Keep key name without 'o:' to build new key
+            propertyObj[key] = dataProperty[property];
+        }
+
+        result.push(propertyObj);
     }
 
-
-
-    function tableEdit(items){
-            let result = [];
-            
-            i=0;
-            let data = items[i]["o:resource_template_property"];
-           
-            for (let i=0; i<data.length; i++){
-                             //result[i]=data[i]["o:property"]["@id"];
-                            const property=readTable(data[i]["o:property"]["@id"]);
-                            property.then((res)=> {console.log(getProperty(res))
-                            });
-             }
-            
     return result;
-    }
-
-
-    async function readTable(datas){
-                const response = await fetch(datas);
-                const property = await response.json(); 
-                return property;
-    }
-
-    function getProperty(datas){
-           let result = [];
-            result["propriété"]=datas["o:label"];
-            result["id"]=datas["o:id"];
-            result["comment"]=datas["o:comment"];
-            result["urlVocabulary"]=datas["o:vocabulary"]["@id"];
-
-            return result;
-    }
-
+}
 
 module.exports = { fetchDataTemplate };
+
+// [
+//     {
+//         "Base Resource": [
+//             {
+//                 "label": "Title",
+//                 "comment": "A name given to the resource",
+//                 "term": "dcterms:title"
+//             },
+//             {
+//                 "label": "Sous titre de la thèse",
+//                 "comment": "",
+//                 "term": "dtc:soustitre_these"
+//             },
+//         ]
+//     },
+//     {
+//         "Thèse": [
+//             {
+//                 "label": "Title",
+//                 "comment": "A name given to the resource",
+//                 "term": "dcterms:title"
+//             },
+//             {
+//                 "label": "Sous titre de la thèse",
+//                 "comment": "",
+//                 "term": "dtc:soustitre_these"
+//             },
+//         ]
+//     }
+// ]

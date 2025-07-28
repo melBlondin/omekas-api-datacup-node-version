@@ -15,4 +15,4 @@ async function createEnv() {
     return env;
 }
 
-module.exports = { createEnv};
+module.exports = { createEnv };
