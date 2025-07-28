@@ -13,63 +13,48 @@ async function fetchDataTemplate(url) {
 }
 
 function dataEdit(items){
-    var labelsTable=labelEdit(items);
-    var dataTable = tableEdit(items);
-    var propertiesTable = propertiesEdit(dataTable);
-
-    console.log(propertiesTable);
-    }
-    
-    
-
-    // let result = [];
-    //     for (const item of items) {
-    //         let content = item;
-    //         result.push(JSON.parse(content));
-    //     }
-
-
-    function labelEdit(items){
-            let result = [];
-    let i=0;
+    let result = [];
     for (const item of items) {
-        result[i]=item["o:label"]
-        i++;
+        result[item["o:label"]]=tableEdit(items)   
+
     }
+    console.log(result);
     return result;
     }
+
+
 
     function tableEdit(items){
             let result = [];
- 
-        for (let i=0; i<12;i++){
-            for (const item of items) {
-                result[i]=item["o:resource_template_property"][i]["o:property"]["@id"]; //[o:resource_template_property][1][o:property]o:local_name
-            }
-        }
-    return result;
-    }
-
-    function propertiesEdit(dataTable){
-            let result = [];
+            
             i=0;
- 
-            for (const data of dataTable) {
-                const dataProperties=getProperty(data);
-                for ( const dataproperty of dataProperties){
-                    result[i]=dataproperty["o:local_name"];
-                }
-                    i++;
-            }
-        
+            let data = items[i]["o:resource_template_property"];
+           
+            for (let i=0; i<data.length; i++){
+                             //result[i]=data[i]["o:property"]["@id"];
+                            const property=readTable(data[i]["o:property"]["@id"]);
+                            property.then((res)=> {console.log(getProperty(res))
+                            });
+             }
+            
     return result;
     }
 
 
-    async function getProperty(data){
-                const response = await fetch(data);
+    async function readTable(datas){
+                const response = await fetch(datas);
                 const property = await response.json(); 
-                return property  
+                return property;
+    }
+
+    function getProperty(datas){
+           let result = [];
+            result["propriété"]=datas["o:label"];
+            result["id"]=datas["o:id"];
+            result["comment"]=datas["o:comment"];
+            result["urlVocabulary"]=datas["o:vocabulary"]["@id"];
+
+            return result;
     }
 
 
