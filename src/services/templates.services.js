@@ -1,81 +1,67 @@
-
 /**
  * * Fetch asyncronus data from url
  * @param {string} url
- * @returns data in JSON format
+ * @returns List of template in JSON format
  */
 
 async function fetchDataTemplate(url) {
     const response = await fetch(url);
     const data = await response.json();
-    dataEdit(data);
-    return data;
+    result = await buildTemplateList(data);
+    return result;
 }
 
 /**
- * For each resource_template_property, build the properties array 
- * @param {json} items 
- * @returns an  array with "o:label" as key and properties as values
- */
-function dataEdit(items){
-    let result = [];
-    for (const item of items) {
-        result[item["o:label"]]=tableEdit(items)   
-
-    }
-    console.log(result);
-    return result;
-    }
-
-
 /**
- * Sort all properties in array and loop over its length to get all properties 
- * in an array  which will be push in the main array
- * use "data[i]["o:property"]["@id"]" which is the url leading to the features of the property
- * @param {json} items 
- * @returns the table of properties get from the function getProperty
+ * Build template list with property list
+ * @param {*} items
+ * @returns {array} List of template
  */
-    function tableEdit(items){
-            let result = [];
-            
-            i=0;
-            let data = items[i]["o:resource_template_property"];
-           
-            for (let i=0; i<data.length; i++){
-                             //result[i]=data[i]["o:property"]["@id"];
-                            const property=readTable(data[i]["o:property"]["@id"]);
-                            property.then((res)=> {getProperty(res)
-                            });
-             }
-            
+
+async function buildTemplateList(items) {
+    const result = [];
+    for (const item of items) {
+        let labelName = item['o:label'];
+        let obj = {
+            [labelName]: await buildProperties(item),
+        };
+        result.push(obj);
+    }
     return result;
+}
+
+   /**
+ * Build property list for a given template
+ * @param {*} item
+ * @returns {array} List of properties
+ */
+async function buildProperties(item) {
+    const result = [];
+    const propertiesToCatch = ['o:label', 'o:comment', 'o:term'];
+
+    for (let i = 0; i < item['o:resource_template_property'].length; i++) {
+        const fetchProperties = await fetch(
+            item['o:resource_template_property'][i]['o:property']['@id']
+        );
+        const dataProperty = await fetchProperties.json();
+
+        // Property want to keep from a given list
+        const dataPropertyKeys = Object.keys(dataProperty).filter((e) =>
+            propertiesToCatch.includes(e)
+        );
+
+        // New property object to return
+        let propertyObj = {};
+
+        for (let property of dataPropertyKeys) {
+            let key = property.split(':')[1]; //Keep key name without 'o:' to build new key
+            propertyObj[key] = dataProperty[property];
+        }
+
+        result.push(propertyObj);
     }
 
-    /**Convert data from an url in json data
-     * 
-     * @param {string} url 
-     * @returns json
-     */
-    async function readTable(url){
-                const response = await fetch(url);
-                const property = await response.json(); 
-                return property;
-    }
-
-    /**
-     * Builds the properties array
-     * @param {json} datas 
-     * @returns array of properties
-     */
-    function getProperty(datas){
-           let result = [];
-            result["propriété"]=datas["o:label"];
-            result["id"]=datas["o:id"];
-            result["comment"]=datas["o:comment"];
-            result["urlVocabulary"]=datas["o:vocabulary"]["@id"];
-
-            return result;
-    }
-
+    return result;
+}
 
 module.exports = { fetchDataTemplate };
