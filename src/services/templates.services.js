@@ -1,17 +1,4 @@
-/**
- * * Fetch asyncronus data from url
- * @param {string} url
- * @returns List of template in JSON format
- */
 
-async function fetchDataTemplate(url) {
-    const response = await fetch(url);
-    const data = await response.json();
-    result = await buildTemplateList(data);
-    return result;
-}
-
-/**
 /**
  * Build template list with property list
  * @param {*} items
@@ -26,6 +13,7 @@ async function buildTemplateList(items) {
             [labelName]: await buildProperties(item),
         };
         result.push(obj);
+            return result;
     }
     return result;
 }
@@ -37,7 +25,7 @@ async function buildTemplateList(items) {
  */
 async function buildProperties(item) {
     const result = [];
-    const propertiesToCatch = ['o:label', 'o:comment', 'o:term'];
+    const propertiesToCatch = ['o:label', 'o:comment', 'o:term','o:id'];
 
     for (let i = 0; i < item['o:resource_template_property'].length; i++) {
         const fetchProperties = await fetch(
@@ -64,4 +52,4 @@ async function buildProperties(item) {
     return result;
 }
 
-module.exports = { fetchDataTemplate };
+module.exports = { buildTemplateList };

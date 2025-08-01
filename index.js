@@ -15,8 +15,12 @@ app.use(cors({
 }));
 
 const templates = require("./src/routes/templates.routes")
+const items = require("./src/routes/items.routes");
+
 app.use("/api", templates)
+app.use("/api", items)//,tbl_items,tbl_templates)
 
 app.listen(port, ()=>{
     console.log(`serveur running at http://localhost:${port}`);
+
 })
